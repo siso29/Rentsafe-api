@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { AdminModule } from './admin/admin.module.js';
 import { ApplicationsModule } from './applications/applications.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { appConfig } from './config/app.config.js';
@@ -24,6 +25,7 @@ import { VerificationModule } from './verification/verification.module.js';
     }),
     PrismaModule,
     HealthModule,
+    AdminModule,
     AuthModule,
     PropertiesModule,
     PropertyImagesModule,
