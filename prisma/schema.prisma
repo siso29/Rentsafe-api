@@ -40,6 +40,26 @@ enum RentalApplicationStatus {
   WITHDRAWN
 }
 
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWED
+  DISMISSED
+  ACTION_TAKEN
+}
+
+enum MaintenanceStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
 model User {
   id           String   @id @default(uuid()) @db.Uuid
   fullName     String
@@ -50,9 +70,13 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  properties   Property[]
-  favorites    Favorite[]
-  applications RentalApplication[]
+  properties           Property[]
+  favorites            Favorite[]
+  applications         RentalApplication[]
+  verificationRequests VerificationRequest[] @relation("VerificationRequester")
+  reviewedRequests     VerificationRequest[] @relation("VerificationReviewer")
+  filedReports         ListingReport[]
+  maintenanceRequests  MaintenanceRequest[]
 
   @@map("users")
 }
@@ -73,10 +97,13 @@ model Property {
   createdAt    DateTime        @default(now())
   updatedAt    DateTime        @updatedAt
 
-  owner        User                @relation(fields: [ownerId], references: [id], onDelete: Restrict)
-  images       PropertyImage[]
-  favorites    Favorite[]
-  applications RentalApplication[]
+  owner                User                  @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  images               PropertyImage[]
+  favorites            Favorite[]
+  applications         RentalApplication[]
+  verificationRequests VerificationRequest[]
+  reports              ListingReport[]
+  maintenanceRequests  MaintenanceRequest[]
 
   @@index([ownerId])
   @@index([status])
@@ -130,4 +157,61 @@ model RentalApplication {
   @@index([userId, createdAt])
   @@index([propertyId, status])
   @@map("rental_applications")
+}
+
+model VerificationRequest {
+  id           String             @id @default(uuid()) @db.Uuid
+  userId       String             @db.Uuid
+  propertyId   String?            @db.Uuid
+  status       VerificationStatus @default(PENDING)
+  notes        String?
+  reviewNotes  String?
+  reviewedById String?            @db.Uuid
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  requester  User      @relation("VerificationRequester", fields: [userId], references: [id], onDelete: Restrict)
+  reviewer   User?     @relation("VerificationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  property   Property? @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt])
+  @@index([userId])
+  @@map("verification_requests")
+}
+
+model ListingReport {
+  id         String       @id @default(uuid()) @db.Uuid
+  reporterId String       @db.Uuid
+  propertyId String       @db.Uuid
+  reason     String
+  details    String?
+  status     ReportStatus @default(OPEN)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  reporter User     @relation(fields: [reporterId], references: [id], onDelete: Restrict)
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt])
+  @@index([propertyId])
+  @@map("listing_reports")
+}
+
+model MaintenanceRequest {
+  id           String            @id @default(uuid()) @db.Uuid
+  tenantId     String            @db.Uuid
+  propertyId   String            @db.Uuid
+  title        String
+  description  String
+  status       MaintenanceStatus @default(OPEN)
+  landlordNote String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  tenant   User     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, createdAt])
+  @@index([propertyId, status])
+  @@map("maintenance_requests")
 }
