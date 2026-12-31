@@ -8,6 +8,7 @@ import { FavoritesModule } from './favorites/favorites.module.js';
 import { HealthModule } from './health/health.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { PropertiesModule } from './properties/properties.module.js';
+import { PropertyImagesModule } from './property-images/property-images.module.js';
 import { RecommendationsModule } from './recommendations/recommendations.module.js';
 
 @Module({
@@ -22,6 +23,7 @@ import { RecommendationsModule } from './recommendations/recommendations.module.
     HealthModule,
     AuthModule,
     PropertiesModule,
+    PropertyImagesModule,
     FavoritesModule,
     ApplicationsModule,
     RecommendationsModule,
