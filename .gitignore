@@ -28,3 +28,6 @@ Thumbs.db
 
 # NestJS CLI generated temp
 *.tsbuildinfo
+
+# Local uploaded images (development storage adapter)
+uploads/
